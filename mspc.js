@@ -24,6 +24,7 @@ const runPublisher = require('./publisher.js');
 const runCalendarEvent = require('./calendar-event.js');
 const runOutfitFollower = require('./outfit-follower.js'); //reverting back
 const runSmallTasks = require('./small-tasks.js');
+const runClubMove = require('./club-move.js');
 
 
 
@@ -95,7 +96,7 @@ function setTicketReserve(value) {
 
 const scripts = [
 
-  { name: 'Publisher', fn: runPublisher, alwaysRun: true },
+  /*{ name: 'Publisher', fn: runPublisher, alwaysRun: true },
   { name: 'Outfit Buyer', fn: runOutfitBuyer, alwaysRun: true },
   { name: 'Outfit Follower', fn: runOutfitFollower, alwaysRun: true },
   { name: 'Calendar Event', fn: runCalendarEvent, alwaysRun: true },
@@ -107,12 +108,13 @@ const scripts = [
   { name: 'Memory Live', fn: runMemoryLive, alwaysRun: true },
   { name: 'Memory Flashback', fn: runMemoryActivation, alwaysRun: false },
   { name: 'Blocks Event', fn: runBlocksEvent, alwaysRun: true },
-  { name: 'Small Tasks', fn: runSmallTasks, alwaysRun: true },
+  { name: 'Small Tasks', fn: runSmallTasks, alwaysRun: true },*/
 
   
   /*{ name: 'Pet Training', fn: runPetTraining, alwaysRun: false },
   { name: 'Gifts Flashback', fn: runGifts, alwaysRun: false },
   { name: 'Battle Pass Chests', fn: runBattlePassChests, alwaysRun: false }, //opens chests */
+  { name: 'Club Move', fn: runClubMove, alwaysRun: true },
   { name: 'Account Info', fn: runAccountInfo, alwaysRun: true, skipWhenExtra: true },
 
 ];
