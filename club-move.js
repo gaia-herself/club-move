@@ -1,52 +1,50 @@
 // ============================================================================
 // 🏰 CLUB DONATE  (file name: club-move.js, repo: gaia-herself/club-move)
 // ============================================================================
-// Written 13 Dec 2026. ONE-TIME job. NOT RUN YET at the time of writing.
+// Written 13 Dec 2026. ONE-TIME job.
 // It replaced the older club-move.js (which only left a club / applied).
 // The function is still called runClubMove, so mspc.js needs no change.
+//
+// CHANGED (17 Dec): new setting LEAVE_CLUB. false = the account stays in the
+// club after donating. true = it leaves, like before.
 //
 // ---------------- WHAT IT IS FOR --------------------------------------------
 // Old accounts on the International server (https://v3.g.ladypopular.com)
 // apply to the club VICTORY (id 3625), give the club all their dollars and
-// emeralds, and then leave. The president accepts about 3 accounts at a time,
-// so LP_ACCOUNTS holds only that batch. The owner does NOT want this run on
-// her main account (she controls that through LP_ACCOUNTS, so there is
-// deliberately no main-account check in the code).
+// emeralds, and then (if LEAVE_CLUB is true) leave. The president accepts
+// about 3 accounts at a time, so LP_ACCOUNTS holds only that batch. The owner
+// does NOT want this run on her main account (she controls that through
+// LP_ACCOUNTS, so there is deliberately no main-account check in the code).
 //
 // ---------------- HOW TO USE IT ---------------------------------------------
 // Run 1: the account has no club  -> sends an application and stops.
 //        (Running again before acceptance just gets "already applied", which
 //        is harmless.)
-// Run 2: after the president accepts -> does everything below and leaves.
+// Run 2: after the president accepts -> does everything below.
+//        With LEAVE_CLUB false, take the account out of LP_ACCOUNTS afterwards,
+//        otherwise a later run repeats the burn and donation.
 //
 // ---------------- WHAT HAPPENS INSIDE VICTORY, IN ORDER ---------------------
 //  a) Use 1 of each popularity booster (already owned, nothing is bought).
-//     They raise stats so more arena duels are won.
 //  b) Burn orange (arena) energy with single duels. When it is 0, refill with
 //     diamonds and burn again, until diamonds are not enough.
 //       max energy 10 -> refill costs  5 diamonds, gives 10
 //       max energy 20 -> refill costs 10 diamonds, gives 20
-//     (A talent from a chest can raise the max to 20 in the middle of a run,
-//     so the max is re-read before EVERY purchase.)
-//     Diamonds cannot be donated, so turning them into duels is the only way
-//     to get some value (emeralds) out of them.
-//  c) Burn blue (pageant) energy by JUDGING ONLY. It gives some dollars.
-//     Tickets are NEVER spent: she does not want these accounts seen
-//     competing. Do not add ticket spending.
+//     The max is re-read before EVERY purchase.
+//  c) Burn blue (pageant) energy by JUDGING ONLY. Tickets are NEVER spent.
 //  d) Claim ready FREE battle pass chests. Premium chests are never touched.
 //  e) Claim achievements, 3 passes (they unlock in layers).
 //  f) If chests/achievements gave new energy or diamonds, burn again.
-//     At most 3 burn rounds in total, so it can never loop forever.
+//     At most 3 burn rounds in total.
 //  g) Donate all dollars and emeralds.
-//  h) Wait 5 s, reload, claim achievements again (donating can unlock some),
-//     burn anything new (within the 3 rounds), donate again if there is money.
-//  i) Leave the club.
+//  h) Wait 5 s, reload, claim achievements again, burn anything new (within
+//     the 3 rounds), donate again if there is money.
+//  i) Leave the club (only if LEAVE_CLUB is true).
 //
 // ---------------- IF SOMETHING GOES WRONG -----------------------------------
 // - An error (unreadable reply, refused donation) stops the account BEFORE
 //   leaving, so it stays in the club and can simply be run again.
-// - A refused duel or refill is only logged: the script carries on and still
-//   donates and leaves. Check the log for lines starting with a warning sign.
+// - A refused duel or refill is only logged.
 // - One request at a time, 60 s limit each.
 //
 // ---------------- THINGS NEVER PROVEN IN A REAL RUN -------------------------
@@ -66,6 +64,7 @@ module.exports = async function runClubMove(page) {
   const MAX_ROUNDS = 3;                    // burn rounds in total (stops endless loops)
   const MAX_REFILLS = 200;                 // safety net only
   const MAX_DUELS = 3000;                  // safety net only
+  const LEAVE_CLUB = false;                // CHANGED: true = leave the club at the end, false = stay in it
 
   // mspc.js sets LP_BASE to the server of the logged-in account
   const BASE = process.env.LP_BASE || 'https://v3.g.ladypopular.com';
@@ -433,6 +432,11 @@ module.exports = async function runClubMove(page) {
   await donate();
 
   // 5) leave the club (the request needs no club id)
-  const left = await json('POST', '/ajax/guilds.php', { type: 'leaveGuild' });
-  console.log(left?.status === 1 ? '🚪 Left the club.' : `⚠️ Leave failed: status ${left?.status} ${left?.message || ''}`);
+  // CHANGED: only if LEAVE_CLUB is true
+  if (LEAVE_CLUB) {
+    const left = await json('POST', '/ajax/guilds.php', { type: 'leaveGuild' });
+    console.log(left?.status === 1 ? '🚪 Left the club.' : `⚠️ Leave failed: status ${left?.status} ${left?.message || ''}`);
+  } else {
+    console.log('🏰 Staying in the club (LEAVE_CLUB is false).');
+  }
 };
